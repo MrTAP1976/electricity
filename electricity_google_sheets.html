@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ระบบบันทึกค่าไฟ ประเภท 2 + Ft</title>
+<style>
+:root{--p:#2563eb;--p2:#0891b2;--bd:#e2e8f0;--tx:#0f172a;--mut:#64748b;--sh:0 12px 30px rgba(15,23,42,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,"Noto Sans Thai",Arial,sans-serif;background:linear-gradient(135deg,#eff6ff,#f8fafc,#ecfeff);color:var(--tx);padding:18px}
+.container{max-width:1250px;margin:auto}.hero{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-radius:24px;padding:24px;box-shadow:var(--sh);margin-bottom:18px}
+h1{margin:0 0 8px;font-size:clamp(24px,4vw,38px)}h2{margin:0 0 14px;font-size:20px}.hero p{margin:0;opacity:.95}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:#fff;border:1px solid var(--bd);border-radius:22px;padding:18px;box-shadow:var(--sh);margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}label{display:block;font-weight:800;font-size:14px;margin-bottom:6px}
+input,select{width:100%;border:1px solid var(--bd);border-radius:14px;padding:12px;font-size:16px;outline:none;background:white}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:14px;padding:11px 14px;font-size:15px;font-weight:900;cursor:pointer}
+.btn-primary{background:#2563eb;color:#fff}.btn-light{background:#e0ecff;color:#1e40af}.btn-success{background:#dcfce7;color:#166534}.btn-danger{background:#fee2e2;color:#991b1b}
+.summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.stat{background:#eff6ff;border:1px solid #dbeafe;border-radius:18px;padding:15px}.stat .label{color:var(--mut);font-size:13px}.stat .value{font-weight:900;font-size:24px}.wide{grid-column:span 2}
+.hint,.rates{color:#475569;font-size:14px;line-height:1.65;margin-top:10px}.rates{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:16px;padding:13px}
+.status{display:inline-block;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:900;background:#e0f2fe;color:#075985}.status.err{background:#fee2e2;color:#991b1b}.status.ok{background:#dcfce7;color:#166534}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}th,td{padding:10px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{background:#f1f5f9;color:#334155}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.tab-btn{background:#f1f5f9;color:#334155;border-radius:999px}.tab-btn.active{background:#2563eb;color:#fff}
+.badge{display:inline-block;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:900}.empty{text-align:center!important;color:#64748b;padding:18px}
+@media(max-width:900px){body{padding:12px}.grid,.form-grid,.summary-grid{grid-template-columns:1fr}.wide{grid-column:span 1}}
+</style>
+</head>
+<body>
+<div class="container">
+<section class="hero"><h1>ระบบบันทึกค่าไฟ ประเภท 2 + ค่า Ft</h1><p>ใช้ Google Sheets เป็นฐานข้อมูล เปิดได้หลายเครื่อง ข้อมูลชุดเดียวกัน</p></section>
+
+<div class="grid">
+<section class="card"><h2>ตั้งค่าการเชื่อมต่อ</h2>
+<label for="apiUrl">Google Apps Script Web App URL</label><input id="apiUrl" placeholder="วาง URL ที่ลงท้าย /exec">
+<div class="btn-row"><button class="btn-primary" id="saveApiBtn">บันทึก URL</button><button class="btn-light" id="loadBtn">โหลดข้อมูล</button><span id="connStatus" class="status">ยังไม่เชื่อมต่อ</span></div>
+<p class="hint">ทุกอุปกรณ์ใส่ URL เดียวกัน จะเห็นข้อมูลเดียวกัน</p>
+<div class="rates"><b>สูตร</b><br>ค่าไฟขั้นบันได + (Ft × หน่วย) + ค่าบริการ 33.29 แล้วคิด VAT 7%</div>
+</section>
+
+<section class="card"><h2>ตั้งค่า Ft และ VAT</h2>
+<div class="form-grid">
+<div><label for="ftRate">ค่า Ft บาท/หน่วย</label><input type="number" id="ftRate" step="0.0001" value="0.0000" placeholder="เช่น 0.3972 หรือ -0.1532"></div>
+<div><label for="vatMode">VAT 7%</label><select id="vatMode"><option value="yes">รวม VAT 7%</option><option value="no">ไม่รวม VAT</option></select></div>
+</div>
+<div class="btn-row"><button class="btn-success" id="saveSettingsBtn">บันทึกค่า Ft ไป Google Sheets</button></div>
+</section>
+</div>
+
+<div class="grid">
+<section class="card"><h2>เพิ่มรายการอ่านมิเตอร์</h2>
+<div class="form-grid">
+<div><label for="readDate">วันที่อ่านมิเตอร์</label><input type="date" id="readDate"></div>
+<div><label for="meterValue">เลขมิเตอร์สะสม</label><input type="number" id="meterValue" step="0.01" placeholder="เช่น 17796"></div>
+<div><label for="note">หมายเหตุ</label><input id="note" placeholder="เช่น อ่านเช้า / สิ้นเดือน"></div>
+<div><label>ระบบรอบบิล</label><input readonly value="กดปิดรอบบิลตามวันที่อ่าน"></div>
+</div>
+<div class="btn-row"><button class="btn-primary" id="addBtn">บันทึกรายการ</button><button class="btn-success" id="closeLatestBtn">ปิดรอบบิลจากรายการล่าสุด</button><button class="btn-light" id="todayBtn">ใส่วันที่วันนี้</button><button class="btn-danger" id="clearLocalBtn">ล้างหน้าจอ</button></div>
+</section>
+
+<section class="card"><h2>สรุปรวม</h2>
+<div class="summary-grid">
+<div class="stat"><div class="label">หน่วยใช้รวม</div><div class="value" id="totalUnits">0.00</div></div>
+<div class="stat"><div class="label">ค่าไฟรวมประมาณ</div><div class="value" id="totalCost">0.00</div></div>
+<div class="stat"><div class="label">เฉลี่ยหน่วย/วัน</div><div class="value" id="avgPerDay">0.00</div></div>
+<div class="stat"><div class="label">เฉลี่ยบาท/วัน</div><div class="value" id="avgCostDay">0.00</div></div>
+<div class="stat wide"><div class="label">คาดการณ์ 30 วัน</div><div class="value" id="forecast30">0.00</div></div>
+</div></section>
+</div>
+
+<section class="card"><h2>รายการอ่านมิเตอร์</h2><div class="table-wrap"><table><thead><tr><th>วันที่</th><th>หมายเหตุ</th><th>เลขมิเตอร์</th><th>หน่วยใช้</th><th>วัน</th><th>หน่วย/วัน</th><th>ค่าไฟพลังงาน</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="readingTable"></tbody></table></div></section>
+
+<section class="card"><h2>สรุป</h2>
+<div class="tabs"><button class="tab-btn active" data-mode="daily">รายวัน</button><button class="tab-btn" data-mode="bill">รายรอบบิล</button><button class="tab-btn" data-mode="yearly">รายปี</button></div>
+<div class="table-wrap"><table><thead><tr><th>ช่วงเวลา</th><th>หน่วย</th><th>วัน</th><th>หน่วย/วัน</th><th>ค่าไฟขั้นบันได</th><th>ค่า Ft</th><th>ค่าบริการ</th><th>VAT</th><th>รวม</th></tr></thead><tbody id="summaryTable"></tbody></table></div>
+</section>
+</div>
+
+<script>
+const RATE_1=3.2484,RATE_2=4.2218,RATE_3=4.4217,SERVICE_FEE=33.29,VAT_RATE=0.07,API_KEY='electric_api_url_v1';
+let readings=[],summaryMode='daily';const $=id=>document.getElementById(id);
+function money(n){return Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function units(n){return Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fillToday(){$('readDate').value=new Date().toISOString().slice(0,10)}
+function setStatus(t,type=''){$('connStatus').textContent=t;$('connStatus').className='status '+type}
+function getApi(){return $('apiUrl').value.trim()} function saveApi(){localStorage.setItem(API_KEY,getApi());setStatus('บันทึก URL แล้ว','ok')}
+function daysBetween(a,b){const d1=new Date(a+'T00:00:00'),d2=new Date(b+'T00:00:00');return Math.max(1,Math.round((d2-d1)/86400000))}
+function energyCharge(u){u=Math.max(0,Number(u||0));if(u<=150)return u*RATE_1;if(u<=400)return 150*RATE_1+(u-150)*RATE_2;return 150*RATE_1+250*RATE_2+(u-400)*RATE_3}
+function ftCharge(u){return Number($('ftRate').value||0)*Number(u||0)} function includeVat(){return $('vatMode').value==='yes'}
+async function api(action,payload={}){const url=getApi();if(!url)throw new Error('ยังไม่ได้ใส่ Apps Script Web App URL');const res=await fetch(url,{method:'POST',mode:'cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...payload})});const data=await res.json();if(!data.ok)throw new Error(data.error||'API error');return data}
+async function loadData(){try{setStatus('กำลังโหลด...');const data=await api('getAll');readings=data.readings||[];if(data.settings){$('ftRate').value=data.settings.ftRate??0;$('vatMode').value=data.settings.vatMode||'yes'}setStatus('เชื่อมต่อสำเร็จ','ok');render()}catch(err){setStatus(err.message,'err')}}
+async function saveSettings(){try{await api('saveSettings',{settings:{ftRate:Number($('ftRate').value||0),vatMode:$('vatMode').value}});setStatus('บันทึกค่า Ft แล้ว','ok');render()}catch(err){setStatus(err.message,'err')}}
+async function addReading(){const date=$('readDate').value,value=Number($('meterValue').value),note=$('note').value.trim();if(!date)return alert('กรุณาเลือกวันที่อ่านมิเตอร์');if(!Number.isFinite(value)||value<0)return alert('กรุณาใส่เลขมิเตอร์ให้ถูกต้อง');try{await api('addReading',{reading:{date,value,note,isBillClose:false}});$('meterValue').value='';$('note').value='';await loadData()}catch(err){setStatus(err.message,'err')}}
+async function updateReading(id,patch){try{await api('updateReading',{id,patch});await loadData()}catch(err){setStatus(err.message,'err')}}
+async function deleteReading(id){if(!confirm('ต้องการลบรายการนี้ใช่ไหม?'))return;try{await api('deleteReading',{id});await loadData()}catch(err){setStatus(err.message,'err')}}
+async function closeLatestBill(){const rows=buildRows();if(rows.length<2)return alert('ต้องมีรายการอย่างน้อย 2 รายการ');const last=rows[rows.length-1];await updateReading(last.id,{isBillClose:true,note:last.note||'ปิดรอบบิล'})}
+function sortReadings(){readings.sort((a,b)=>new Date(a.date)-new Date(b.date)||String(a.id).localeCompare(String(b.id)))}
+function buildRows(){sortReadings();return readings.map((r,i)=>{const prev=readings[i-1],used=prev?Math.max(0,Number(r.value)-Number(prev.value)):0,days=prev?daysBetween(prev.date,r.date):0;return {...r,index:i,used,days,avgUnit:days?used/days:0,energyCost:energyCharge(used)}})}
+function renderReadings(rows){const tbody=$('readingTable');if(!rows.length){tbody.innerHTML='<tr><td colspan="9" class="empty">ยังไม่มีข้อมูล</td></tr>';return}tbody.innerHTML=rows.map(r=>`<tr><td>${r.date}</td><td>${r.note||'-'}</td><td>${units(r.value)}</td><td>${units(r.used)}</td><td>${r.days||'-'}</td><td>${r.days?units(r.avgUnit):'-'}</td><td>${money(r.energyCost)}</td><td>${r.isBillClose?'<span class="badge">สิ้นสุดรอบบิล</span>':'-'}</td><td>${r.index>0?`<button class="btn-success bill-btn" data-id="${r.id}" data-close="${r.isBillClose?'0':'1'}">${r.isBillClose?'ยกเลิก':'ปิดรอบ'}</button>`:''} <button class="btn-danger del-btn" data-id="${r.id}">ลบ</button></td></tr>`).join('')}
+function getBillGroups(rows){const active=rows.filter(r=>r.days>0),groups=[];let current=null;active.forEach(r=>{if(!current){const prev=rows[r.index-1];current={key:`รอบ ${prev.date} ถึง ${r.date}`,startDate:prev.date,endDate:r.date,units:0,days:0,closed:false}}current.units+=r.used;current.days+=r.days;current.endDate=r.date;current.key=`รอบ ${current.startDate} ถึง ${current.endDate}`;if(r.isBillClose){current.closed=true;groups.push(current);current=null}});if(current){current.key=`รอบปัจจุบัน ${current.startDate} ถึง ${current.endDate}`;groups.push(current)}return groups}
+function periodKey(dateStr,mode){const d=new Date(dateStr+'T00:00:00'),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');if(mode==='yearly')return String(y);return `${y}-${m}-${day}`}
+function groupRows(rows,mode){if(mode==='bill'){const obj={};getBillGroups(rows).forEach(g=>obj[g.key]=g);return obj}const groups={};rows.filter(r=>r.days>0).forEach(r=>{const key=periodKey(r.date,mode);if(!groups[key])groups[key]={units:0,days:0,closed:true};groups[key].units+=r.used;groups[key].days+=r.days});return groups}
+function serviceFee(mode,g){if(mode==='daily')return 0;if(mode==='bill')return SERVICE_FEE;if(mode==='yearly')return SERVICE_FEE*Math.max(1,getBillGroups(buildRows()).filter(x=>x.closed).length);return 0}
+function calcTotal(g,mode){const energy=energyCharge(g.units),ft=ftCharge(g.units),service=serviceFee(mode,g),beforeVat=energy+ft+service,vat=includeVat()?beforeVat*VAT_RATE:0,total=beforeVat+vat;return{energy,ft,service,vat,total}}
+function renderSummary(rows){const tbody=$('summaryTable'),groups=groupRows(rows,summaryMode),keys=Object.keys(groups);if(!keys.length){tbody.innerHTML='<tr><td colspan="9" class="empty">ต้องมีอย่างน้อย 2 รายการ</td></tr>';return}tbody.innerHTML=keys.map(key=>{const g=groups[key],c=calcTotal(g,summaryMode),label=summaryMode==='bill'&&!g.closed?`${key} (ยังไม่ปิดรอบ)`:key;return`<tr><td>${label}</td><td>${units(g.units)}</td><td>${g.days}</td><td>${units(g.days?g.units/g.days:0)}</td><td>${money(c.energy)}</td><td>${money(c.ft)}</td><td>${money(c.service)}</td><td>${money(c.vat)}</td><td>${money(c.total)}</td></tr>`}).join('')}
+function renderTop(rows){const bills=getBillGroups(rows);let totalUnits=0,totalDays=0,totalCost=0;bills.forEach(g=>{const c=calcTotal(g,'bill');totalUnits+=g.units;totalDays+=g.days;totalCost+=c.total});$('totalUnits').textContent=units(totalUnits);$('totalCost').textContent=money(totalCost);$('avgPerDay').textContent=units(totalDays?totalUnits/totalDays:0);$('avgCostDay').textContent=money(totalDays?totalCost/totalDays:0);$('forecast30').textContent=money(totalDays?(totalCost/totalDays)*30:0)}
+function render(){const rows=buildRows();renderReadings(rows);renderSummary(rows);renderTop(rows)}
+document.addEventListener('click',e=>{const del=e.target.closest('.del-btn');if(del)deleteReading(del.dataset.id);const bill=e.target.closest('.bill-btn');if(bill)updateReading(bill.dataset.id,{isBillClose:bill.dataset.close==='1'})});
+document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');summaryMode=btn.dataset.mode;render()}));
+$('saveApiBtn').addEventListener('click',saveApi);$('loadBtn').addEventListener('click',loadData);$('saveSettingsBtn').addEventListener('click',saveSettings);$('addBtn').addEventListener('click',addReading);$('closeLatestBtn').addEventListener('click',closeLatestBill);$('todayBtn').addEventListener('click',fillToday);$('clearLocalBtn').addEventListener('click',()=>{readings=[];render()});$('ftRate').addEventListener('input',render);$('vatMode').addEventListener('change',render);
+$('apiUrl').value=localStorage.getItem(API_KEY)||'';fillToday();render();if($('apiUrl').value)loadData();
+</script>
+</body></html>
